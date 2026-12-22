@@ -11,7 +11,7 @@ dialog:has(.install-invite) h2::before{content:"";display:block;width:76px;heigh
 .install-invite .primary{min-height:48px}
 .install-invite .quiet{margin-top:5px}
 .install-invite .language-picker{font-size:14px;color:var(--muted)}
-.install-guide .language-picker,.settings>.language-picker{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:12px}
+.install-guide .language-picker{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:12px}
 .install-guide [hidden]{display:none}
 .install-guide .primary{margin-top:16px}
 .install-guide ol{list-style:none;padding:0;counter-reset:step;margin:22px 0 19px}
@@ -43,10 +43,6 @@ dialog:has(.install-invite) h2::before{content:"";display:block;width:76px;heigh
 .snapshot .row{gap:0 18px}
 .snapshot .text{font-size:13px}
 #webUrl{margin-top:10px}
-#formatInfo{margin:0 0 14px}
-#voiceOption{margin-bottom:14px}
-#bundleNote{margin-top:8px}
-[data-action=import-deck]{margin-top:8px}
 @media(max-width:1050px){
   .stack{perspective:none}
 }
@@ -62,7 +58,7 @@ dialog:has(.install-invite) h2::before{content:"";display:block;width:76px;heigh
   .grades button{padding:0 6px}
   .turn-btn{width:auto;flex:1}
 }
-.sync-card{margin-bottom:10px}
+.sync-card{margin-bottom:16px}
 .sync-card .text{font-size:15px;font-weight:650}
 [data-sync-status]{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .sync-page [data-sync-status]{margin-top:8px;text-align:center}

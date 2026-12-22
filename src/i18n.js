@@ -39,7 +39,7 @@ function switchLanguage(code){
   site.refreshLanguage?.();
   if(invite)site.invite();
   else if(guide)actions.install(guide);
-  else settings();
+  else settings($('dialog details[open]')?.dataset.section||'');
   $('#uiLanguage')?.focus({preventScroll:true});
   try{localStorage.setItem(localeKey,locale);}
   catch{notify(tr('langError'));}

@@ -7,10 +7,12 @@ import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 import {mockD1} from './sync-lib.mjs';
 const store=mockD1(),messages=new Map();
+// --poll leaves the receiving browser untouched for a real two-minute poll.
+const poll=process.argv.includes('--poll');
 const page=`<!DOCTYPE html><meta charset="utf-8"><iframe width="320" height="800"></iframe><script>
 const send=async(k,body='')=>(await fetch('/test/'+k,{method:'POST',body})).text();
 const wait=async k=>{
-  for(let i=0;i<500;i++){
+  for(let i=0;i<${poll?2000:500};i++){
     const r=await fetch('/test/'+k);
     if(r.ok)return await r.text();
     await new Promise(resolve=>setTimeout(resolve,80));
@@ -23,7 +25,7 @@ const f=document.querySelector('iframe');
 const el=s=>f.contentDocument.querySelector(s);
 const button=name=>el('[data-action="'+name+'"]');
 const click=name=>{const b=button(name);check(b&&!b.disabled,'button '+name);b.click();};
-const status=()=>el('.sync-page [role=status]')?.textContent;
+const status=()=>el('dialog [data-sync-status]')?.textContent;
 const until=async(test,m)=>{
   for(let i=0;i<320;i++){
     if(test())return;
@@ -32,7 +34,7 @@ const until=async(test,m)=>{
   throw Error(m+' | '+status());
 };
 const fit=()=>check(el('dialog').scrollWidth<=el('dialog').clientWidth+1,'width '+el('#modalHeading').textContent);
-const key='motli.v1.motli-de-fr-1',sync='motli.sync.v1';
+const key='motli.v1.motli-de-fr-1';
 const stored=name=>new Promise((yes,no)=>{const r=indexedDB.open('motli-updates.'+key);r.onsuccess=()=>{const db=r.result;const g=db.transaction('metadata').objectStore('metadata').get(name);g.onsuccess=()=>yes(g.result);g.onerror=no;db.close();};r.onerror=no;});
 const read=async()=>JSON.parse(await stored('study'));
 const openSync=()=>{click('settings');click('sync');fit();};
@@ -83,10 +85,18 @@ const addCard=name=>{
     check((await read()).cards[1].level===1,'reverse rating');
     check(Object.values((await read()).days)[0]===2,'remote counter');
     await send('recovery',recovery);
-    await wait('reconnected');
+    await wait('auto-upload');
+    if(!${poll})f.contentWindow.dispatchEvent(new Event('online'));
+    for(let i=0;i<${poll?330:30};i++){
+      if((await read()).cards.some(c=>c.fr==='auto-card'))break;
+      await new Promise(resolve=>setTimeout(resolve,450));
+    }
+    check((await read()).cards.some(c=>c.fr==='auto-card'),'automatic download');
+    await send(${poll}?'idle-poll':'auto-download');
+    await until(()=>!button('sync-now').disabled,'automatic sync finished');
     click('sync-erase');click('sync-delete');
     await until(()=>button('sync-create'),'delete');
-    check(!await stored('sync')&&(await read()).cards.length===32,'cloud deletion keeps cards');
+    check(!await stored('sync')&&(await read()).cards.length===33,'cloud deletion keeps cards');
     await send('deleted');
   }else{
     const img=new Image();
@@ -119,9 +129,22 @@ const addCard=name=>{
     click('sync-join');el('#syncInput').value=code;click('sync-use');
     await until(()=>button('sync-now')&&!button('sync-now').disabled,'recovery');
     check(Object.values((await read()).days)[0]===2 && (await read()).cards.length===32,'no duplicates');
-    await send('reconnected');await wait('deleted');
+    click('close');
+    addCard('auto-card');
+    click('settings');
+    el('[data-section=speech] summary').click();
+    // Saving a local preference while an upload is pending must not reset its timer.
+    const rate=el('#rate');
+    const edits=setInterval(()=>{
+      rate.value=rate.value==='1'?'0.9':'1';
+      rate.dispatchEvent(new Event('input',{bubbles:true}));
+    },1500);
+    try{await until(()=>status()?.startsWith('Last sync'),'new card uploads automatically');}
+    finally{clearInterval(edits);}
+    click('sync');
+    await send('auto-upload');await wait('deleted');
     click('sync-now');await until(()=>status()?.includes('not found'),'missing copy');
-    check((await read()).cards.length===32,'remote delete leaves local cards');
+    check((await read()).cards.length===33,'remote delete leaves local cards');
   }
   await send('ok'+side);
 })().catch(err=>send('fail',side+' '+err.message+' '+err.stack));
@@ -136,7 +159,7 @@ const server=createServer(async(req,res)=>{
   if(path==='/motli/api/sync'){
     if(!messages.has('readyA')||!messages.has('readyB'))finish(false);
     requests++;
-    if(body.includes('offline-A')||body.includes('offline-B')||body.includes('Grundwortschatz'))finish(false);
+    if(['offline-A','offline-B','auto-card','Grundwortschatz'].some(text=>body.includes(text)))finish(false);
     if(messages.has('down')&&!messages.has('up'))return send(503,'{}','application/json');
     const reply=await store.fetch(new Request(url.origin+'/api/sync',{method:req.method,headers:req.headers,body}));
     return send(reply.status,await reply.text(),'application/json');
@@ -169,7 +192,7 @@ const profiles=['A','B'].map(side=>{
   child.on('error',()=>finish(false));
   return {profile,child};
 });
-const timeout=setTimeout(()=>finish(false),55000);
+const timeout=setTimeout(()=>finish(false),poll?195000:55000);
 const ok=await result;
 clearTimeout(timeout);
 console.log('requests',requests);

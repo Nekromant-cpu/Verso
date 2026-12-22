@@ -1,6 +1,6 @@
 {
   "name": "verso-cards",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Offline-first French and German flashcards with optional encrypted sync",
   "private": true,
   "type": "module",

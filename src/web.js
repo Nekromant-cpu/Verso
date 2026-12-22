@@ -15,14 +15,12 @@
   const build='@@BUILD@@';
   const version=releases[0].version;
   /* update-backups */
-  site.share=()=>`<h3>${tr('shareApp')}</h3>
-    <p>${tr('linkInfo')}</p>
+  site.share=()=>`<p>${tr('linkInfo')}</p>
     <div class="row wrap">
       ${button('copy-url',tr('copyLink'),'cards','primary')}
       ${navigator.share?button('share-url',tr('shareLink'),'share','outline'):''}
     </div>
-    <input id="webUrl" hidden readonly aria-label="${tr('link')}" value="${esc(shareUrl)}">
-    ${site.install()}<hr>`;
+    <input id="webUrl" hidden readonly aria-label="${tr('link')}" value="${esc(shareUrl)}">`;
 
   actions['copy-url']=async()=>{
     try{

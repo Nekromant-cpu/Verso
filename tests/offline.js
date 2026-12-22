@@ -48,6 +48,7 @@
     stopSpeaking();
     log('Prüfe Export');
     click('share');
+    $('[data-section=shareCards] summary').click();
     $('#shareFormat').value='win';
     check($('#includeVoices').checked,'Offline-Stimmen nicht vorausgewählt');
     let file;

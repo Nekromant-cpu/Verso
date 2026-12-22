@@ -22,6 +22,9 @@
    ok($('.word').textContent.startsWith('Bonjour') && state.cards.length===30,'Lernansicht');
    click('flip');ok($('.word').textContent==='Guten Tag!','Umdrehen');
    click('again');ok(state.round.queue[4]==='c0'&&state.round.index===1,'Wiederholung');
+   click('prev');click('flip');
+   ok(document.querySelectorAll('button[data-action=flip]').length===1,'Nur eine Taste für die Vorderseite einer bewerteten Karte');
+   click('next');
    click('star');ok(card().star,'Favorit');
    click('hint');ok($('.clue').textContent.includes('Salut'),'Tipp mit Beispiel');
    click('direction');ok($('.word').lang==='de','Richtung wechseln');click('direction');
@@ -48,6 +51,7 @@
    $('[data-pick]').click();
    ok(selected.size===2,'Auswahl');
    click('share-pick');
+   ok($('[data-section=shareCards]').open,'Auswahl direkt zum Teilen geöffnet');
    const blobs=[];
    const backup=URL.createObjectURL;
    URL.createObjectURL=blob=>{blobs.push(blob);return backup(blob);};
@@ -79,6 +83,7 @@
    // Simulate a blocked CDN and a later HTTP error in Firefox. No external
    // requests or synthesis run in this test of the download flow.
    click('settings');
+   $('[data-section=speech] summary').click();
    const realFetch=window.fetch, requests=[];
    window.fetch=async url=>{
      requests.push(url);
@@ -112,10 +117,11 @@
    ok(packed.querySelector('#app').textContent===doc.querySelector('#app').textContent,'Binärdaten stimmen nach Export und Einlesen byteweise überein');
    click('study');
    ok(state.scope==='pick'&&state.round.queue.length===2,'Manueller Lernstapel');
-   click('share');click('backup');const saved=blobs.at(-1);click('close');
+   click('share');$('[data-section=personal] summary').click();click('backup');const saved=blobs.at(-1);click('close');
    click('library','nav ');click('edit','.mini-top ');click('delete');click('confirm-delete');
    ok(state.cards.length===32,'Karte löschen');
-   click('share');await loadBackup(saved);click('confirm-restore');
+   click('share');$('[data-section=personal] summary').click();await loadBackup(saved);
+   await actions['confirm-restore']();
    ok(state.cards.length===33 && state.scope==='pick','Sicherung wiederherstellen');
    click('stats');ok($('.ring')&&$('.bars'),'Fortschrittsübersicht');
    click('learn','nav ');

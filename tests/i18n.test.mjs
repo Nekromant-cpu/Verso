@@ -10,6 +10,8 @@ const run=new Function('localStorage',read('i18n.js').replace('@@MESSAGES@@',()=
 const slots=text=>(text.match(/\{\d+\}/g)||[]).sort();
 
 test('UI text and release notes are complete in each language',()=>{
+  const releases=JSON.parse(read('releases.json'));
+  assert.equal(releases[0].version,JSON.parse(readFileSync('package.json','utf8')).version);
   for(const code of codes){
     const labels=texts[code];
     assert.deepEqual(Object.keys(labels).sort(),Object.keys(texts.en).sort());
@@ -17,7 +19,7 @@ test('UI text and release notes are complete in each language',()=>{
       assert.ok(value.trim(),code+' '+key);
       assert.deepEqual(slots(value),slots(texts.en[key]),code+' '+key);
     }
-    for(const release of JSON.parse(read('releases.json'))){
+    for(const release of releases){
       for(const change of release.changes)assert.ok(change[code]?.trim(),release.version+' '+code);
     }
   }

@@ -62,7 +62,7 @@ function notify(message){
 }
 function closeDialog(){
   site.stopScan?.();
-  if(dialog.querySelector('.sync-page'))dialog.querySelector('.sync-page').remove();
+  dialog.querySelector('.sync-page')?.remove();
   stopSpeaking();
   if($('#toast')) document.body.append($('#toast'));
   dialog.close();
@@ -130,13 +130,15 @@ function grade(n){
   rateCard(state,n);
   resetSides();save();renderLearn();
 }
+const modeIcons={smart:'smart',order:'layers',write:'edit'};
 function renderLearn(animate=false){
   const r=state.round, c=card(), length=r.queue.length;
+  const mode=tr(state.shuffled&&state.mode!=='write'?'random':modes[state.mode]);
+  const modeLabel=tr('studyMode')+' · '+mode;
   const heading=`<div class="learn-head">
     <h1>${button('choose',`<span>${esc(scopeName(state.scope))}</span>${icon('down',21)}`,'','title-btn',`title="${tr('chooseDeck')}"`)}</h1>
-    <div class="tools">${button('mode',`<span>${state.shuffled&&state.mode!=='write'?tr('random'):tr(modes[state.mode])}</span>${icon('down',16)}`,state.mode==='smart'?'smart':state.mode==='order'?'layers':'edit','outline mode')}
-    ${ib('shuffle','shuffle',state.shuffled?tr('unshuffle'):tr('shuffle'),'outline '+(state.shuffled?'enabled':''),`aria-pressed="${state.shuffled}"`)}
-    ${ib('library','grid',tr('openCards'),'outline')}</div></div>`;
+    <div class="tools">${button('mode',`<span>${mode}</span>${icon('down',16)}`,modeIcons[state.mode],'outline mode',`aria-label="${modeLabel}" title="${modeLabel}"`)}
+    ${ib('shuffle','shuffle',state.shuffled?tr('unshuffle'):tr('shuffle'),'outline '+(state.shuffled?'enabled':''),`aria-pressed="${state.shuffled}"`)}</div></div>`;
   if(!c) {
     const rated=r.answers.filter(Boolean).length;
     const correct=r.answers.filter(n=>n===3).length;
@@ -146,6 +148,7 @@ function renderLearn(animate=false){
     return;
   }
   const pos=r.index+1, current=lang(), example=c['ex'+current], writing=state.mode==='write';
+  const grading=back&&!r.answers[r.index];
   const word=c[current].replace(/ ([!?:;])/g,' $1');
   const size=word.length>110?'huge':word.length>54?'long':word.length>23?'sentence':word.length>13?'phrase':'';
   const typedCorrect=normalize(answer)===normalize(c[backLang()]);
@@ -168,14 +171,14 @@ function renderLearn(animate=false){
     </article></div>
     <div class="card-controls">
       ${ib('prev','left',tr('previous'),'circle',r.index===0?'disabled':'')}
-      ${!back || r.answers[r.index]?button('flip',back?tr('front'):writing?tr('check'):tr('flip'),'rotate','primary turn-btn'):
+      ${!grading?button('flip',back?tr('front'):writing?tr('check'):tr('flip'),'rotate','primary turn-btn'):
         `<div class="grades">${button('again',tr('again'),'rotate','again')}${button('unsure',tr('unsure'),'','unsure')}${button('known',tr('known'),'check','known')}</div>`}
       ${ib('next','right',pos===length?tr('end'):tr('next'),'circle')}
     </div>
     <div class="learn-options">
-      ${button('auto',`<span class="switch ${state.auto?'on':''}"></span>${tr('speakBack')}`,'','quiet',`role="switch" aria-checked="${state.auto}"`)}
-      ${button('direction',`${flag(frontLang())}${frontLang().toUpperCase()} ${icon('swap',17)} ${flag(backLang())}${backLang().toUpperCase()}`,'','quiet direction',`title="${tr('direction')}" aria-label="${tr('direction')}"`)}
-      ${!back?button('hint',hint?tr('hideHint'):tr('hint'),'hint','quiet') : button('flip',tr('front'),'rotate','quiet')}
+      ${button('auto',`<span class="switch ${state.auto?'on':''}"></span>${icon('volume',18)}<span>${tr('speakBack')}</span>`,'','quiet auto',`role="switch" aria-checked="${state.auto}" aria-label="${tr('autoBack')}" title="${tr('autoBack')}"`)}
+      ${button('direction',`${flag(frontLang())}${frontLang().toUpperCase()} ${icon('swap',17)} ${flag(backLang())}${backLang().toUpperCase()}`,'','quiet direction',`title="${tr('direction')}" aria-label="${tr('direction')} · ${languages[frontLang()]} → ${languages[backLang()]}"`)}
+      ${!back?button('hint',hint?tr('hideHint'):tr('hint'),'hint','quiet') : grading?button('flip',tr('front'),'rotate','quiet'):''}
     </div>
     ${r.extra?`<p class="extra">${tr('extra')}</p>`:''}
     </section>`;
@@ -211,19 +214,19 @@ function chooseScope(){
 }
 function chooseMode(){
   const labels={smart:tr('smartHelp'),order:tr('orderHelp'),write:tr('writingHelp')};
-  modal(tr('studyMode'),`<div class="list">${Object.entries(modes).map(([m,title])=>button('set-mode',`<span><b>${tr(title)}</b><small>${labels[m]}</small></span>${state.mode===m?icon('check'):''}`,m==='order'?'layers':m==='write'?'edit':'smart','choice '+(state.mode===m?'active':''),`data-id="${m}"`)).join('')}</div>
+  modal(tr('studyMode'),`<div class="list">${Object.entries(modes).map(([m,title])=>button('set-mode',`<span><b>${tr(title)}</b><small>${labels[m]}</small></span>${state.mode===m?icon('check'):''}`,modeIcons[m],'choice '+(state.mode===m?'active':''),`data-id="${m}" aria-pressed="${state.mode===m}"`)).join('')}</div>
     <p class="note">${tr('intervals')}</p>`);
 }
 function renderLibrary(){
   main.innerHTML=`<section class="library">
     <div class="page-head"><h1>${tr('library')}</h1><div class="row">${button('folder-new',tr('newFolder'),'plus','outline')}${button('bulk',tr('paste'),'layers','outline')}</div></div>
     <div class="workspace">
-      <aside><div class="aside-heading">${tr('folderList')} ${ib('folder-new','plus',tr('addFolder'))}</div>${folderMenu(folder,false)}</aside>
+      <aside><h2 class="aside-heading">${tr('folderList')}</h2>${folderMenu(folder,false)}</aside>
       <div class="collection">
       <div class="filter-head">
-        ${button('folders',esc(scopeName(folder))+icon('down',16),'folder','outline fold-mobile')}
+        ${button('folders',`<span>${esc(scopeName(folder))}</span>${icon('down',16)}`,'folder','outline fold-mobile')}
         <label class="search">${icon('search',19)}<input type="search" id="search" placeholder="${tr('search')}" aria-label="${tr('search')}" value="${esc(query)}"></label>
-        <div class="zoom">${ib('smaller','minus',tr('smaller'),'',''+(zoom===0?'disabled':''))}${icon('grid',17)}${ib('bigger','plus',tr('bigger'),'',zoom===3?'disabled':'')}</div>
+        <div class="zoom">${ib('smaller','minus',tr('smaller'),'',zoom===0?'disabled':'')}${icon('grid',17)}${ib('bigger','plus',tr('bigger'),'',zoom===3?'disabled':'')}</div>
       </div>
       <div id="selection"></div>
       <div id="cards"></div>
@@ -366,7 +369,7 @@ dialog.addEventListener('submit',e=>{
   if(e.target.id==='moveForm'){
     for(const c of state.cards)if(selected.has(c.id))c.folder=data.folder;
     selected.clear();folder=data.folder||'all';query='';
-    modified(tr('moved'));
+    modified(tr('cardsMoved'));
   }
 });
 
@@ -414,10 +417,7 @@ function download(content,filename,type){
 function shareDialog(pick=false){
   const choose=pick?'selection':view==='library'?folder:state.scope;
   const platform=site.url?'verso':/^Win/.test(navigator.platform)?'win':/^Linux x86_64$/.test(navigator.platform)?'linux':'html';
-  modal(tr('shareHeading'),`<div class="share-body">
-    ${!pick && site.share ? site.share() : ''}
-    <h3>${tr('shareCards')}</h3>
-    <p>${tr('shareHelp')}</p>
+  const cards=`<p>${tr('shareHelp')}</p>
     <select id="shareScope" aria-label="${tr('shareScope')}">
       ${selected.size?option('selection',tr('selection')+' · '+countLabel(selected.size),choose):''}
       ${scopes(true).map(f=>option(f.id,'　'.repeat(f.indent)+f.name+' · '+countLabel(contents(state,f.id).length),choose)).join('')}
@@ -434,14 +434,17 @@ function shareDialog(pick=false){
     <div id="voiceOption"><label class="inline"><input type="checkbox" id="includeVoices" aria-describedby="bundleNote" ${embedded.has('fr')&&embedded.has('de')?'checked':''}>${tr('includeVoices')}</label>
     <p id="bundleNote" class="note">${installed.size===2?tr('bothVoices'):tr('voiceSources')} ${tr('sizeInfo')}</p></div>
     ${button('export',tr('export'),'download','primary wide')}
-    ${button('import-deck',tr('openDeck'),'folder','text wide')}
-    <input type="file" id="deckFile" hidden>
-    <p id="exportError" role="alert" class="download-error"></p>
-    <hr><h3>${tr('personal')}</h3>
-    <p>${tr('backupHelp')}</p>
+    <p id="exportError" role="alert" class="download-error"></p>`;
+  const backups=`<p>${tr('backupHelp')}</p>
     <div class="row wrap">${button('backup',tr('backup'),'download','outline')}${button('restore',tr('openBackup'),'folder','outline')}</div>
     <input type="file" id="file" hidden accept=".json,application/json">
-    ${site.backups?.()||''}
+    ${site.backups?.()||''}`;
+  modal(tr('shareHeading'),`<div class="share-body">
+    ${disclosure('shareCards','cards',cards,pick?'shareCards':'')}
+    ${button('import-deck',tr('openDeck'),'folder','wide')}
+    <input type="file" id="deckFile" hidden>
+    ${disclosure('personal','download',backups)}
+    ${!pick && site.share?disclosure('shareApp','share',site.share()):''}
     </div>`);
   formatHint();
 }
@@ -525,24 +528,31 @@ function confirmRestore(data){
     ${site.syncActive?.()?'<p>'+tr('syncRestore')+'</p>':''}
     <div class="form-actions">${button('close',tr('cancel'),'','quiet')}${button('confirm-restore',tr('restore'),'','primary')}</div>`);
 }
-function settings(){
+function disclosure(section,symbol,content,expanded){
+  return `<details class="disclosure" name="sections" data-section="${section}" ${section===expanded?'open':''}>
+    <summary>${icon(symbol,19)}${tr(section)}${icon('down',17)}</summary>
+    ${content}
+  </details>`;
+}
+// Speech failures call settings() directly so the voice controls are in view.
+function settings(expanded='speech'){
+  const voice=`<p>${tr('onDevice')}</p>
+    <div id="voices"></div>
+    <label class="tempo">${tr('speed')} <output id="tempo">${state.rate.toLocaleString(locale)} ×</output><input type="range" min="0.5" max="1.5" step="0.02" value="${state.rate}" id="rate"></label>`;
+  const shortcuts=`<div class="shortcuts"><span>${tr('turn')}</span><kbd>${tr('space')}</kbd><span>${tr('speak')}</span><kbd>V</kbd><span>${tr('browse')}</span><kbd>← →</kbd><span>${tr('gradeKeys')}</span><kbd>1 / 2 / 3</kbd></div>`;
+  const about=`<p><a href="https://github.com/Nekromant-cpu/Verso" target="_blank" rel="noreferrer">Verso · GitHub</a> · <a href="https://github.com/Nekromant-cpu/Verso/blob/main/LICENSE" target="_blank" rel="noreferrer">GPL-3.0</a></p>
+    <h3>${tr('credits')}</h3>
+    <p>${tr('creditText')} <a href="https://huggingface.co/rhasspy/piper-voices/tree/v1.0.0" target="_blank" rel="noreferrer">${tr('piper')}</a></p>
+    <p><a href="https://www.npmjs.com/package/@diffusionstudio/piper-wasm" target="_blank" rel="noreferrer">${tr('phoneme')}</a> · <a href="https://github.com/microsoft/onnxruntime/tree/v1.18.0" target="_blank" rel="noreferrer">ONNX Runtime Web</a></p>`;
   modal(tr('settings'),`<div class="settings">
     ${languagePicker()}
-    ${site.install ? site.install() : ''}
     ${site.sync?.()||''}
-    ${site.updates?.()||''}
-    <h3>${tr('speech')}</h3><p>${tr('onDevice')}</p>
-    <div id="voices"></div>
-    <label>${tr('speed')} <output id="tempo">${state.rate.toLocaleString(locale)} ×</output><input type="range" min="0.5" max="1.5" step="0.02" value="${state.rate}" id="rate"></label>
-    <label class="inline"><input id="readAuto" type="checkbox" ${state.auto?'checked':''}>${tr('autoBack')}</label>
-    <hr><h3>${tr('shortcuts')}</h3>
-    <div class="shortcuts"><span>${tr('turn')}</span><kbd>${tr('space')}</kbd><span>${tr('speak')}</span><kbd>V</kbd><span>${tr('browse')}</span><kbd>← →</kbd><span>${tr('gradeKeys')}</span><kbd>1 / 2 / 3</kbd></div>
+    ${disclosure('speech','volume',voice,expanded)}
+    ${disclosure('shortcuts','keyboard',shortcuts,expanded)}
+    ${site.install?disclosure('appUpdates','download',site.install()+(site.updates?.()||''),expanded):''}
+    ${disclosure('about','info',about,expanded)}
     <p class="note">${site.url?tr('deviceOnly'):tr('sameBrowser')} ${tr('shareBackup')}</p>
-    <p class="note"><a href="https://github.com/Nekromant-cpu/Verso" target="_blank" rel="noreferrer">Verso · GitHub</a> · <a href="https://github.com/Nekromant-cpu/Verso/blob/main/LICENSE" target="_blank" rel="noreferrer">GPL-3.0</a></p>
-    <details class="credits"><summary>${tr('credits')}</summary>
-    <p>${tr('creditText')} <a href="https://huggingface.co/rhasspy/piper-voices/tree/v1.0.0" target="_blank" rel="noreferrer">${tr('piper')}</a></p>
-    <p><a href="https://www.npmjs.com/package/@diffusionstudio/piper-wasm" target="_blank" rel="noreferrer">${tr('phoneme')}</a> · <a href="https://github.com/microsoft/onnxruntime/tree/v1.18.0" target="_blank" rel="noreferrer">ONNX Runtime Web</a></p>
-    </details></div>`);
+    </div>`);
   voiceControls();
 }
 function star(id){
@@ -589,7 +599,7 @@ const actions={
   speak:()=>speak(card()[lang()],lang()),example:()=>speak(card()['ex'+lang()],lang()),
   'play-fr':id=>speak(findCard(id).fr,'fr'),'play-de':id=>speak(findCard(id).de,'de'),
   'sample':id=>speak(id==='fr'?'Bonjour, comment allez-vous ?':'Wie geht es dir heute?',id),
-  settings,share:()=>shareDialog(),'share-pick':()=>shareDialog(true),
+  settings:()=>settings(''),share:()=>shareDialog(),'share-pick':()=>shareDialog(true),
   export:exportCards,backup:()=>{download(JSON.stringify(state),tr('fileBackup')+'-'+dayKey()+'.json','application/json');},
   restore:()=>$('#file').click(),
   'import-deck':()=>$('#deckFile').click(),
@@ -636,7 +646,6 @@ document.addEventListener('change',e=>{
   if(t.id==='file')loadBackup(t.files[0]);
   if(t.id==='deckFile')loadDeck(t);
   if(t.id==='shareFormat')formatHint();
-  if(t.id==='readAuto'){ state.auto=t.checked;save();if(view==='learn')renderLearn(); }
   if(t.dataset.voice){state.voices[t.dataset.voice]=t.value;save();}
 });
 document.addEventListener('keydown',e=>{

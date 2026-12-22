@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.1.0",
+    "changes": [
+      {
+        "en": "Study controls take up less space on phones. Settings and sharing now group related actions together.",
+        "de": "Die Lernansicht braucht auf dem Handy weniger Platz. In den Einstellungen und beim Teilen findest du zusammengehörige Aktionen jetzt in Gruppen.",
+        "fr": "Les commandes de révision prennent moins de place sur mobile. Les réglages et le partage regroupent les actions par thème."
+      },
+      {
+        "en": "On linked devices, saving more cards no longer delays a scheduled upload. While Verso is visible, it checks for changes about every two minutes.",
+        "de": "Auf verbundenen Geräten verschieben weitere Karten den geplanten Upload nicht mehr. Solange Verso sichtbar ist, prüft es etwa alle zwei Minuten auf Änderungen.",
+        "fr": "Sur les appareils associés, ajouter des cartes ne retarde plus l’envoi prévu. Tant que Verso est visible, l’application vérifie les changements toutes les deux minutes environ."
+      },
+      {
+        "en": "Moving cards to another folder now shows the correct confirmation.",
+        "de": "Wenn du Karten in einen anderen Ordner verschiebst, erscheint jetzt die richtige Bestätigung.",
+        "fr": "Quand tu déplaces des cartes dans un autre dossier, le bon message de confirmation s’affiche désormais."
+      }
+    ]
+  },
+  {
     "version": "2.0.0",
     "changes": [
       {

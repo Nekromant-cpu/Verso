@@ -1,8 +1,9 @@
 // An opt-in connection is deliberately separate from shared decks and backups.
 site.syncActive=()=>!!link;
 const endpoint=new URL('api/sync',site.url);
-let link=null,syncError='',working=false,syncTimer,dirtySync=false;
-let lastCheckSync=0;
+const syncSaveDelay=6500,syncPollDelay=120000;
+let link=null,syncError='',working=false,dirtySync=false;
+let lastCheckSync=0,syncTimer,syncDue=0;
 try{
   const saved=JSON.parse(site.initialSync||'null');
   delete site.initialSync;
@@ -96,7 +97,6 @@ async function synchronize(){
       const index=await uploadBlocks(call,keys,link,next,check);
       check();
       await updateLink(checkpoint(link,next,index));
-      if(dirtySync)queueSync();
       return;
     }catch(error){
       if(error.message!=='syncConflict')throw error;
@@ -116,7 +116,6 @@ async function createSync(){
     await syncRequest(endpoint,keys,'delete',1).catch(()=>{});
     throw error;
   }
-  if(dirtySync)queueSync();
 }
 async function joinSync(secret){
   const keys=await syncKeys(secret);
@@ -133,6 +132,7 @@ async function joinSync(secret){
 }
 async function syncTask(job,done){
   if(working)return;
+  cancelSyncTimer();
   working=true;
   const page=dialog.querySelector('.sync-page');
   const wasConnected=!!link;
@@ -149,14 +149,28 @@ async function syncTask(job,done){
   }finally{
     working=false;
     lastCheckSync=Date.now();
+    // An edit can arrive while a different revision is being uploaded.
+    // A failed attempt falls back to the regular poll, without a tight retry loop.
+    if(syncError==='syncPending')queueSync(5000);
+    else if(dirtySync&&!syncError)queueSync();
+    else if(!document.hidden)queueSync(syncPollDelay);
     refreshSync();
   }
 }
-function queueSync(delay=6500){
-  if(!link)return;
+function cancelSyncTimer(){
   clearTimeout(syncTimer);
+  syncDue=0;
+}
+function queueSync(delay=syncSaveDelay){
+  if(!link||navigator.onLine===false)return;
+  // Keep the earliest deadline. Another save must not postpone an upload.
+  const due=Date.now()+delay;
+  if(syncDue&&syncDue<=due)return;
+  cancelSyncTimer();
+  syncDue=due;
   syncTimer=setTimeout(()=>{
-    if(!link)return;
+    syncDue=0;
+    if(!link||navigator.onLine===false||document.hidden&&!dirtySync)return;
     if(working||editing()){queueSync(5000);return;}
     syncTask(synchronize);
   },delay);
@@ -164,18 +178,18 @@ function queueSync(delay=6500){
 site.onSaved=()=>{
   if(!link)return;
   dirtySync=!sameSync(link.base,studyCopy(state));
-  if(dirtySync)queueSync(Date.now()-lastCheckSync>30000?100:6500);
+  if(dirtySync)queueSync(Date.now()-lastCheckSync>30000?100:syncSaveDelay);
   refreshSync();
 };
 window.addEventListener('online',()=>queueSync(250));
-window.addEventListener('offline',()=>{if(link){syncError='syncOffline';refreshSync();}});
+window.addEventListener('offline',()=>{
+  cancelSyncTimer();
+  if(link){syncError='syncOffline';refreshSync();}
+});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)site.stopScan?.();
-  if(dirtySync||!document.hidden&&Date.now()-lastCheckSync>15000)queueSync(100);
+  if(dirtySync||!document.hidden&&(!syncDue||Date.now()-lastCheckSync>15000))queueSync(100);
 });
-setInterval(()=>{
-  if(link&&!document.hidden&&Date.now()-lastCheckSync>110000)queueSync(100);
-},120000);
 if(link)queueSync(600);
 
 const syncStatus=()=>`<small data-sync-status role="status">${esc(statusText())}</small>`;

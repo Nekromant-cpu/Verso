@@ -12,6 +12,12 @@ An encrypted index authenticates the ordered block list and the revision. Blocks
 
 QR codes use a separate random ticket secret to wrap the collection key. Each encrypted ticket is redeemable once within five minutes. Camera frames remain on the device. The recovery code is a permanent access credential. Anyone holding it can read, change or remove the cloud copy. Disconnecting a device removes its local connection, but cannot revoke a copied secret. To change keys, back up your data, remove the shared cloud copy and set up a new collection on trusted devices.
 
+## Deployment access
+
+The public repository contains the workflow and the names of its secrets. Only the production upload step uses their values. Keep GitHub's `production` environment limited to the exact branch `main`. Treat the ability to push or merge into that branch as the ability to publish application code and change how the workflow handles secrets. Review collaborator access and branch rules before expanding the maintainer team.
+
+Cloudflare Pages Edit is an account-level permission. The workflow targets only one Pages project, but the token can affect other Pages projects in the same account. A modified Worker could also use its existing bindings. Do not grant the deployment token additional database or account administration permissions. To stop a deployment in progress, cancel the run. To suspend future deployments, set the repository variable `VERSO_DEPLOY_ENABLED` to `false`. If a token might have leaked, revoke it at Cloudflare and replace the corresponding environment secret before re-enabling deployments.
+
 ## Limitations
 
 This design assumes trusted devices and trusted application code served over HTTPS. Browser data is not encrypted by the app at rest. A compromised device or a malicious app update could access local secrets. There is no password reset or independent protection against rollback on a completely new device. No independent cryptographic audit has been performed.

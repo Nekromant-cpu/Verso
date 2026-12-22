@@ -1,7 +1,7 @@
 /web/
 /Mit-Stimmen/
-/node_modules/
-/.wrangler/
+node_modules/
+.wrangler/
 .env
 .env.*
 .dev.vars
@@ -26,3 +26,13 @@ Thumbs.db
 __pycache__/
 .vscode/
 .idea/
+
+# Earlier local distributions and source artwork outside the public build
+/Motli.desktop
+/Motli.html
+/Vorschau.png
+/assets/Motli.ico
+/assets/motli-*.png
+/assets/motli.png
+/assets/motli.svg
+/assets/paris.png

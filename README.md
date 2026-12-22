@@ -57,6 +57,16 @@ For a local web preview, run `python -m http.server 8080 --bind 127.0.0.1 --dire
 
 The desktop exports are self-contained, unsigned files for Windows and Linux x86-64. They use local storage and do not connect to the sync service. The launchers can be rebuilt on Linux x86-64 with `python3 native/build.py`, GCC, GNU Binutils with PE support, MinGW-w64 import libraries, rsvg-convert and wrestool. Set `MINGW64_LIB` if needed. Run `node tests/desktop.mjs` on Linux with unsquashfs and wrestool to check packaging.
 
+## Publish a change
+
+The [Pages workflow](.github/workflows/pages.yml) runs on pushes to `main` in `Nekromant-cpu/Verso`. It also supports manual runs on `main` from [GitHub Actions](https://github.com/Nekromant-cpu/Verso/actions/workflows/pages.yml). Pull requests, other branches and forks cannot trigger this deployment. Review changes before merging, especially workflow changes and the Worker.
+
+The first job builds and tests the project without Cloudflare credentials. A separate job uses the tested web artifact, checks the current branch tip, publishes to `verso-cards` through Wrangler and checks the public page and sync route. The previous address remains a separate, manually managed project.
+
+For maintainers, the repository variable `VERSO_DEPLOY_ENABLED` controls publishing. Set it to `false` to keep testing new commits without publishing. To enable it, first restrict the `production` environment to the branch `main` and configure its two secrets, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Use a dedicated token limited to Cloudflare Pages Edit for the hosting account. Then set the repository variable to `true` and run the workflow on `main`.
+
+Keep the deployment dependencies in `.github/pages/` separate from app dependencies. Only the upload step receives Cloudflare credentials. Review the [security notes](SECURITY.md) before granting anyone write access.
+
 ## Host an independent instance
 
 1. Build the web target. Create a Cloudflare Pages Direct Upload project. Choose a D1 database for your own installation.

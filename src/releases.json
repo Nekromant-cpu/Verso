@@ -1,0 +1,22 @@
+[
+  {
+    "version": "2.0.0",
+    "changes": [
+      {
+        "en": "Welcome to Verso. The two flashcards and folded corner are your new app icon.",
+        "de": "Willkommen bei Verso! Zwei Karten mit einer umgeklappten Ecke sind dein neues App-Symbol.",
+        "fr": "Bienvenue sur Verso ! Deux cartes et un coin replié composent la nouvelle icône."
+      },
+      {
+        "en": "Sync up to 25 MB per collection. Verso transfers only the encrypted blocks that changed.",
+        "de": "Du kannst nun bis zu 25 MB pro Sammlung synchronisieren. Verso überträgt nur geänderte verschlüsselte Blöcke.",
+        "fr": "Synchronise jusqu’à 25 Mo par collection. Verso transfère uniquement les blocs chiffrés modifiés."
+      },
+      {
+        "en": "IndexedDB stores your cards and progress offline. Large collections load a page at a time.",
+        "de": "Verso sichert Karten und Lernstände offline in IndexedDB. Große Sammlungen werden seitenweise angezeigt.",
+        "fr": "IndexedDB stocke tes cartes et tes progrès hors ligne. Les grandes collections s’affichent par pages."
+      }
+    ]
+  }
+]

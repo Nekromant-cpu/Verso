@@ -1,0 +1,38 @@
+{
+  "Begrüßungen": [
+    ["Bonjour !","Guten Tag!","Bonjour, madame !","Guten Tag, meine Dame!"],
+    ["Salut !","Hallo!","Salut, comment ça va ?","Hallo, wie geht’s?"],
+    ["Comment ça va ?","Wie geht’s?","Et toi, comment ça va ?","Und dir, wie geht’s?"],
+    ["Très bien, merci.","Sehr gut, danke.","Je vais très bien, merci.","Mir geht es sehr gut, danke."],
+    ["Je m’appelle…","Ich heiße …","Je m’appelle Camille.","Ich heiße Camille."],
+    ["Comment tu t’appelles ?","Wie heißt du?","Et toi, comment tu t’appelles ?","Und wie heißt du?"],
+    ["Bienvenue !","Willkommen!","Bienvenue à Paris !","Willkommen in Paris!"],
+    ["À bientôt !","Bis bald!","Merci et à bientôt !","Danke und bis bald!"],
+    ["Au revoir !","Auf Wiedersehen!","Au revoir, monsieur !","Auf Wiedersehen, mein Herr!"],
+    ["Bonne nuit !","Gute Nacht!","Bonne nuit, à demain !","Gute Nacht, bis morgen!"]
+  ],
+  "Im Café": [
+    ["le café","der Kaffee","Je prends un café.","Ich nehme einen Kaffee."],
+    ["le thé","der Tee","Le thé est chaud.","Der Tee ist heiß."],
+    ["l’eau","das Wasser","Je voudrais de l’eau.","Ich hätte gern Wasser."],
+    ["le lait","die Milch","Tu veux du lait ?","Möchtest du Milch?"],
+    ["le pain","das Brot","Le pain est frais.","Das Brot ist frisch."],
+    ["le croissant","das Croissant","Un croissant, s’il vous plaît.","Ein Croissant, bitte."],
+    ["la pomme","der Apfel","Je mange une pomme.","Ich esse einen Apfel."],
+    ["le fromage","der Käse","J’aime le fromage.","Ich mag Käse."],
+    ["l’addition","die Rechnung","L’addition, s’il vous plaît !","Die Rechnung, bitte!"],
+    ["Merci beaucoup !","Vielen Dank!","Merci beaucoup pour le café !","Vielen Dank für den Kaffee!"]
+  ],
+  "Unterwegs": [
+    ["la gare","der Bahnhof","Où est la gare ?","Wo ist der Bahnhof?"],
+    ["le train","der Zug","Le train arrive.","Der Zug kommt an."],
+    ["le billet","die Fahrkarte","Je cherche mon billet.","Ich suche meine Fahrkarte."],
+    ["la ville","die Stadt","La ville est belle.","Die Stadt ist schön."],
+    ["la rue","die Straße","La rue est calme.","Die Straße ist ruhig."],
+    ["le vélo","das Fahrrad","Mon vélo est bleu.","Mein Fahrrad ist blau."],
+    ["à gauche","links","Tournez à gauche.","Biegen Sie links ab."],
+    ["à droite","rechts","La poste est à droite.","Die Post ist rechts."],
+    ["tout droit","geradeaus","Allez tout droit.","Gehen Sie geradeaus."],
+    ["la maison","das Haus","Voici ma maison.","Hier ist mein Haus."]
+  ]
+}

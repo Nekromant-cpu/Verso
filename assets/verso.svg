@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="versoInk" x1="0" x2=".8" y1="0" y2="1">
+      <stop stop-color="#9067ff"/><stop offset="1" stop-color="#5130cc"/>
+    </linearGradient>
+    <linearGradient id="versoSheet" x1="0" x2=".6" y1="0" y2="1">
+      <stop stop-color="#e4daff"/><stop offset="1" stop-color="#a595ff"/>
+    </linearGradient>
+    <linearGradient id="versoFold" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#dacfff"/><stop offset="1" stop-color="#9479f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#versoInk)"/>
+  <rect x="43" y="46" width="133" height="159" rx="24" fill="url(#versoSheet)" transform="rotate(-13 110 126)"/>
+  <g transform="rotate(8 146 132)">
+    <path d="M99 48h90a24 24 0 0 1 24 24v92l-49 49H99a24 24 0 0 1-24-24V72a24 24 0 0 1 24-24Z" fill="#341497" opacity=".19" transform="translate(-5 6)"/>
+    <path d="M99 48h90a24 24 0 0 1 24 24v92l-49 49H99a24 24 0 0 1-24-24V72a24 24 0 0 1 24-24Z" fill="#fff"/>
+    <path d="M164 213v-29a20 20 0 0 1 20-20h29Z" fill="url(#versoFold)"/>
+    <path d="M99 86h15q9 0 12 9l21 54-7 16h-5q-7 0-10-8L99 91q-1-3 0-5Z" fill="#8561ef"/>
+    <path d="m125 157 33-63q4-8 12-8h15q3 0 1 4l-36 68q-4 8-12 8h-2q-8 0-11-9Z" fill="#5532ce"/>
+  </g>
+</svg>

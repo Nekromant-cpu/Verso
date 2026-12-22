@@ -1,0 +1,116 @@
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const html=readFileSync('Verso.html','utf8');
+const model=readFileSync('src/model.js','utf8');
+const {readState,shareCopy,contents,normalize,makeRound,rateCard,DAY}=new Function(model+'\nreturn {readState,shareCopy,contents,normalize,makeRound,rateCard,DAY}')();
+const {deckFile,readDeck,mergeDeck}=new Function(model+'\nreturn {deckFile,readDeck,mergeDeck}')();
+const start=()=>readState(html.match(/id="seed">([^<]+)</)[1]);
+test('Offline edition includes 30 cards, no pre-generated audio',()=>{
+  const s=start();
+  assert.equal(s.cards.length,30);
+  assert.equal(contents(s,'base').length,30);
+  assert.equal(contents(s,'f1').length,10);
+  assert.equal(s.cards.filter(c=>c.fr&&c.de&&c.exfr&&c.exde).length,30);
+  assert.doesNotMatch(html,/data:audio|<script[^>]+ src=|<link[^>]+stylesheet/i);
+});
+test('Smart mode repeats and increases intervals',()=>{
+  const s=start(),now=Date.now();
+  s.round=makeRound(s,now);
+  const a=s.cards[0], b=s.cards[1];
+  rateCard(s,1,now);
+  assert.equal(s.round.queue[4],a.id);
+  rateCard(s,3,now);
+  assert.equal(b.due,now+DAY);
+  assert.equal(b.level,1);
+  s.round=makeRound(s,now+600001);
+  assert.equal(s.round.queue[0],a.id);
+  assert(!s.round.queue.includes(b.id));
+  s.round=makeRound(s,now+DAY);
+  rateCard(s,2,now+DAY);rateCard(s,3,now+DAY);
+  assert.equal(b.level,2);
+  assert.equal(b.due,now+4*DAY);
+  assert.deepEqual(readState(JSON.stringify(s)),s);
+});
+test('Manual selection includes future cards and can be shared privately',()=>{
+  const s=start();
+  s.scope='pick';
+  s.cards[3].star=true;s.cards[3].due=Date.now()+1000;s.cards[3].level=1;
+  s.picked=['c3','c12'];
+  s.round=makeRound(s);
+  s.auto=true;s.days['2026-02-01']=3;s.voices.fr='personal';
+  assert.deepEqual(s.round.queue,s.picked);
+  const copy=readState(JSON.stringify(shareCopy(s,'pick','unique')));
+  assert.deepEqual(copy.cards.map(c=>c.id),s.picked);
+  assert.equal(copy.folders.length,3);
+  assert(!copy.cards[0].star&&!copy.cards[0].due&&!copy.cards[0].level);
+  assert.equal(copy.round,null);
+  assert(!copy.auto&&!copy.voices.fr&&!Object.keys(copy.days).length);
+  assert.equal(copy.uid,'unique');
+  const sub=readState(JSON.stringify(shareCopy(s,'f2','detached')));
+  assert.deepEqual(sub.folders,[{id:'f2',parent:'',name:'Im Café'}]);
+});
+test('All cards can be practised again even if none due',()=>{
+  const s=start();s.round=makeRound(s);
+  for (const c of s.cards) rateCard(s,3);
+  assert.equal(s.round.index,30);
+  assert(makeRound(s).extra);
+  assert.equal(makeRound(s).queue.length,30);
+});
+test('Writing exercise tolerates punctuation and spaces but respects accents',()=>{
+  assert.equal(normalize("  Où est l’eau ? "),normalize("où est l'eau?"));
+  assert.notEqual(normalize('café'),normalize('cafe'));
+});
+test('Invalid backup references are rejected',()=>{
+  const s=start();s.folders[0].parent='f1';
+  assert.throws(()=>readState(JSON.stringify(s)));
+  const b=start();b.round=makeRound(b);b.round.queue.push('absent');
+  assert.throws(()=>readState(JSON.stringify(b)));
+});
+test('Deck files merge into a new folder without sharing progress or replacing cards',()=>{
+  const s=start();
+  s.round=makeRound(s);rateCard(s,3);
+  s.cards[0].star=true;s.voices.fr='personal';
+  const deck=deckFile(shareCopy(s,'base','shared'),'Französisch');
+  deck.cards[0].level=6;
+  const clean=readDeck(JSON.stringify(deck));
+  assert.ok(!/personal|due|star|level|round/.test(JSON.stringify(Object.keys(clean.cards[0]))));
+  assert.deepEqual(Object.keys(clean).sort(),['cards','folders','format','name','version']);
+  const next=mergeDeck(s,clean);
+  assert.equal(next.cards.length,60);
+  assert.equal(next.cards[0].level,1);
+  assert.equal(next.round.queue.length,30);
+  assert.equal(next.voices.fr,'personal');
+  assert.equal(next.cards[30].level,undefined);
+  assert.equal(contents(next,next.scope).length,30);
+  assert.deepEqual(next,readState(JSON.stringify(next)));
+  assert.equal(s.cards.length,30);
+  assert.throws(()=>readDeck(JSON.stringify(s)));
+  deck.folders[0].parent='missing';
+  assert.throws(()=>readDeck(JSON.stringify(deck)));
+});
+test('Unfiled cards in a shared selection stay in the imported deck',()=>{
+  const s=start();
+  s.cards[0].folder='';s.picked=['c0','c1'];
+  const deck=deckFile(shareCopy(s,'pick','shared'),'Auswahl');
+  const next=mergeDeck(s,readDeck(JSON.stringify(deck)));
+  assert.equal(contents(next,next.scope).length,2);
+  assert.deepEqual(next,readState(JSON.stringify(next)));
+});
+test('Piper audio reuses pending work and distinguishes language, text and speed',async()=>{
+  let calls=0;
+  const speech=readFileSync('src/speech.js','utf8');
+  const audio=new Function('window','renderSpeech',speech+'\nreturn piperAudio;')({},async text=>{
+    calls++;
+    if(text==='error')throw Error('error');
+    return {pcm:new Float32Array(10),hz:22050};
+  });
+  const run=()=>audio('test','fr',1);
+  const [a,b]=await Promise.all([run(),run()]);
+  assert.equal(a,b);assert.equal(await run(),a);assert.equal(calls,1);
+  await audio('test','de',1);await audio('test','fr',1.2);
+  await assert.rejects(audio('error','fr',1));await assert.rejects(audio('error','fr',1));
+  assert.equal(calls,5);
+  for(let i=0;i<64;i++)await audio(String(i),'fr',1);
+  assert.notEqual(await run(),a);
+});

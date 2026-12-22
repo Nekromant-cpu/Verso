@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src blob: https://unpkg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#faf9fd">
+<title>Verso</title>
+<!--verso-native-->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,@@ICON@@">
+<!--
+@@LICENSE@@
+-->
+<style>@@STYLE@@</style>
+<script type="application/json" id="seed">@@SEED@@</script>
+</head>
+<body>
+<noscript>Please enable JavaScript in your browser to use Verso.</noscript>
+<header></header>
+<div id="warning" role="alert" hidden></div>
+<main></main>
+<dialog aria-labelledby="modalHeading"></dialog>
+<div id="toast" role="status" hidden></div>
+<script id="app">
+'use strict';
+@@SCRIPT@@
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {core,starter,mockD1} from './sync-lib.mjs';
+const {dayKey,makeRound,newId,rateCard,base64url,syncRandom,syncKeys,syncSecret,studyCopy,syncSnapshot,mergeSync,applyStudy}=core;
+const secret=()=>base64url(syncRandom(32));
+const connection=()=>({device:newId(),base:studyCopy(starter()),own:{}});
+const snapshot=(s,counts={})=>syncSnapshot({v:1,...s,counts});
+
+test('Web Crypto keys, ticket separation, authentication and revision binding',async()=>{
+  const root=secret();
+  const a=await syncKeys(root),b=await syncKeys(root),other=await syncKeys(secret()),ticket=await syncKeys(root,'ticket');
+  const data=await a.seal(starter(),9);
+  assert.notEqual(a.token,root);
+  assert.notEqual(a.token,ticket.token);
+  assert.notEqual(data,await a.seal(starter(),9));
+  assert.deepEqual(await b.open(data,9),starter());
+  await assert.rejects(b.open(data,8));
+  await assert.rejects(other.open(data,9));
+  await assert.rejects(ticket.open(data,9));
+  await assert.rejects(b.open((data.startsWith('A')?'B':'A')+data.slice(1),9));
+  assert.throws(()=>syncSecret(root.slice(0,-1)));
+});
+test('simultaneous ratings and favorite changes merge. Retrying a write keeps daily totals stable',()=>{
+  const a=starter(),b=starter(),con=connection();
+  a.round=makeRound(a);b.round=makeRound(b);
+  rateCard(a,3,10000000);rateCard(b,1,10002000);
+  a.cards[0].star=true;
+  const remote=snapshot(b,{[newId()]:b.days});
+  const first=mergeSync(con,studyCopy(a),remote).next;
+  assert.equal(first.cards[0].level,0);
+  assert.equal(first.cards[0].star,true);
+  assert.equal(first.days[dayKey(10000000)],2);
+  assert.deepEqual(mergeSync(con,studyCopy(a),first).next,first);
+});
+test('edits merge by id, conflicting text keeps both, remote deletion and new folders propagate',()=>{
+  const a=starter(),b=starter(),con=connection();
+  a.cards[0].de='first'; b.cards[0].de='second';
+  a.cards[1].fr='left'; b.cards[1].exfr='right';
+  b.cards.pop();
+  a.folders.push({id:newId(),name:'A',parent:''});
+  b.folders.push({id:newId(),name:'B',parent:''});
+  const {next,duplicates}=mergeSync(con,studyCopy(a),snapshot(b));
+  assert.equal(duplicates,1);
+  assert.equal(next.cards.length,30);
+  assert.equal(next.cards[0].de,'second');
+  assert.equal(next.cards[29].de,'first');
+  assert.equal(next.cards[1].fr,'left');
+  assert.equal(next.cards[1].exfr,'right');
+  assert.equal(next.folders.length,6);
+  assert.equal(mergeSync(con,studyCopy(a),next).next.cards.length,30);
+});
+test('overlapping folder moves cannot create cycles. Device settings and round survive',()=>{
+  const a=starter(),b=starter(),con=connection();
+  a.folders[1].parent='f2';b.folders[2].parent='f1';
+  a.reverse=true;a.rate=1.1;a.round=makeRound(a);a.round.index=3;
+  b.cards.splice(0,1);
+  const joined=applyStudy(a,mergeSync(con,studyCopy(a),snapshot(b)).next);
+  assert.equal(joined.reverse,true);
+  assert.equal(joined.rate,1.1);
+  assert.equal(joined.round.index,2);
+  assert.equal(joined.round.queue[2],'c3');
+  assert.throws(()=>snapshot(b,{key:{'2026-01-01':-1}}));
+  assert.throws(()=>snapshot({...b,cards:[{id:'a'}]}));
+});
+test('D1 restricts access, accepts one writer per revision, single-use tickets expire and cloud deletion is conditional',async()=>{
+  const {db,fetch}=mockD1();
+  const keys=await syncKeys(secret()),other=await syncKeys(secret());
+  const origin='https://motli.test';
+  const ask=(op,rev,data,token=keys.token,from=origin)=>{
+    const body=JSON.stringify({op,rev,data});
+    return fetch(new Request(origin+'/api/sync',{method:'POST',headers:{Origin:from,'Content-Type':'application/json',
+      Authorization:'Bearer '+token,'Content-Length':String(body.length)},body}));
+  };
+  const blob=await keys.seal(starter(),1);
+  assert.equal((await ask('create',0,blob,keys.token,'https://other.test')).status,403);
+  assert.equal((await ask('create',0,'x'.repeat(700001))).status,413);
+  assert.equal((await ask('create',0,blob)).status,200);
+  assert.equal((await ask('create',0,blob)).status,409);
+  assert.equal((await ask('get',0,undefined,other.token)).status,404);
+  assert.equal((await (await ask('get',1)).json()).data,null);
+  assert.equal((await (await ask('get',0)).json()).data,blob);
+  const row=db.prepare('SELECT * FROM vaults').get();
+  assert.notEqual(row.id,keys.token);
+  assert.equal((await ask('put',1,blob)).status,200);
+  assert.equal((await ask('put',1,blob)).status,409);
+  assert.equal((await ask('offer',0,secret())).status,200);
+  assert.equal((await ask('claim')).status,200);
+  assert.equal((await ask('claim')).status,404);
+  await ask('offer',0,secret());
+  db.exec('UPDATE tickets SET expires=unixepoch()-1');
+  assert.equal((await ask('claim')).status,404);
+  assert.equal((await ask('delete',1)).status,409);
+  assert.equal((await ask('delete',2)).status,200);
+  assert.equal((await ask('get',0)).status,404);
+  db.close();
+});

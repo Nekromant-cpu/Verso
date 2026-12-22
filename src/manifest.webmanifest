@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Verso",
+  "short_name": "Verso",
+  "description": "Study with your own flashcards and a personal review schedule, even offline.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f8fd",
+  "theme_color": "#faf9fd",
+  "icons": [
+    {"src": "./verso-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "./verso-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

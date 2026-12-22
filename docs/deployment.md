@@ -4,15 +4,19 @@ The public app lives at [verso-cards.pages.dev](https://verso-cards.pages.dev/).
 
 ## Release checklist
 
-1. For a user-facing release, update `package.json` and prepend a matching version to [releases.json](../src/releases.json) with English, French and German notes.
+1. [Create a branch](../CONTRIBUTING.md#branches-and-pull-requests) from the latest `origin/main`. For a user-facing release, update `package.json` and prepend a matching version to [releases.json](../src/releases.json) with English, French and German notes.
 2. Run `npm test` with Node.js 24. For changes to the interface, storage or sync, also run `npm run test:browser` with Chrome and Firefox installed. To test an upgrade, keep the previous build in a separate directory and run `node tests/web.mjs chrome web PATH_TO_PREVIOUS_WEB_BUILD`.
-3. Review the diff, especially changes to the workflow, build script, Worker and deployment dependencies. Push the reviewed commit to `main` or merge its pull request.
+3. Push your branch and open a pull request targeting `main`. Include test results. Review the diff, especially changes to the workflow, build script, Worker and deployment dependencies. Merge the PR on GitHub when ready to publish.
 4. Open the [workflow history](https://github.com/Nekromant-cpu/Verso/actions/workflows/pages.yml) and check **Build and test** and **Publish to Cloudflare Pages** for that commit. A skipped publishing job leaves production unchanged. For a retry, choose **Run workflow** on the current `main`.
 5. In Cloudflare, open **Workers & Pages → verso-cards → Deployments** and match the production commit. In the app, open **Settings → Installation and updates**. An already installed app can use **Check for updates** and **Update now**. Close other Verso windows first.
 
 ## What the workflow does
 
-The [workflow](../.github/workflows/pages.yml) accepts pushes and manual runs on the original repository's `main`. A pull request or fork cannot publish through it. The first job builds from a clean checkout, runs the test suite and uploads only the generated `web/` directory as an artifact.
+The [main ruleset](https://github.com/Nekromant-cpu/Verso/rules/30258668) requires a pull request and blocks force pushes and deletion. The bypass list is empty, so the rules apply to administrators too. Zero required approvals let a sole maintainer merge their own PR.
+
+The [workflow](../.github/workflows/pages.yml) listens for the `push` event that GitHub generates when a merge updates `main`. This works for merge commits, squash merges and rebase merges. Branch pushes, open PRs and PRs closed without merging do not trigger publication. Manual runs on the current `main` remain available for retries.
+
+The first job builds from a clean checkout, runs the test suite and uploads only the generated `web/` directory as an artifact.
 
 The next job installs the locked [Wrangler dependencies](../.github/pages/package-lock.json), downloads that artifact, checks required files and confirms the commit is still at the tip of `main`. Only the upload step receives Cloudflare credentials. Wrangler deploys the app and Worker to `verso-cards`. The last step compares the public HTML to the tested file and expects HTTP 405 for a GET request to the POST-only sync route. That check does not exercise database writes.
 
@@ -29,6 +33,6 @@ For an explicit production sync check, `node tests/sync-live.mjs --confirm-live`
 
 Pages Edit covers other Pages projects in the same account. A modified Worker can use its existing bindings. Review [security and privacy](../SECURITY.md) before granting anyone write access to the repository.
 
-If a release breaks the app, pause deployments, then choose a known compatible production build under **Deployments → … → [Rollback to this deployment](https://developers.cloudflare.com/pages/configuration/rollbacks/)**. A rollback changes served code. It does not undo D1 writes or local data migrations. Check compatibility, fix or revert the source on `main`, and verify a fresh run before resuming normal releases.
+If a release breaks the app, pause deployments, then choose a known compatible production build under **Deployments → … → [Rollback to this deployment](https://developers.cloudflare.com/pages/configuration/rollbacks/)**. A rollback changes served code. It does not undo D1 writes or local data migrations. Fix or revert the change on a new branch, test compatibility and merge the corrective PR. Re-enable publishing and run the workflow on the updated `main`. Verify both jobs and the live app.
 
 For a separate deployment, follow [Host an independent instance](../README.md#host-an-independent-instance). A fork must change the repository guard, project name, production and verification URLs, and supply its own credentials.

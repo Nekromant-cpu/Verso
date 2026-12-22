@@ -62,7 +62,7 @@ The desktop exports are self-contained, unsigned files for Windows and Linux x86
 
 ## Publish a change
 
-Pushing to `main` in `Nekromant-cpu/Verso` starts [GitHub Actions](https://github.com/Nekromant-cpu/Verso/actions/workflows/pages.yml). When publishing is enabled, a successful build and test run deploys the tested site to Cloudflare Pages. See the [deployment guide](docs/deployment.md) for the release checklist, access controls, verification and rollback.
+Work on a [separate branch and open a pull request](CONTRIBUTING.md#branches-and-pull-requests) against `main`. GitHub blocks direct pushes to `main`. Merging the pull request starts [GitHub Actions](https://github.com/Nekromant-cpu/Verso/actions/workflows/pages.yml). When publishing is enabled, a successful build and test run deploys the tested site to Cloudflare Pages. See the [deployment guide](docs/deployment.md) for verification and rollback.
 
 ## Host an independent instance
 

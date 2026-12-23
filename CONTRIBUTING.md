@@ -11,11 +11,13 @@ git switch --no-track -c fix/card-layout origin/main
 
 Choose a branch name that describes your change. After testing, commit the relevant files, run `git push -u origin HEAD` and open a pull request against `Nekromant-cpu/Verso:main`. Describe the change and include your test results.
 
-GitHub requires a pull request for all changes to `main`, including documentation and fixes. Only a merge into `main` starts the automatic [release workflow](docs/deployment.md). Opening a PR or pushing more commits to it leaves production unchanged.
+GitHub requires **Verso PR tests** for every pull request to `main`, including documentation changes. Opening or reopening the PR, marking it ready for review or pushing more commits starts the check. Fix failures on the same branch. If `main` advances, update your branch and wait for the new check to pass. For a first contribution from a fork, a maintainer may need to approve the workflow run.
+
+The [release workflow](docs/deployment.md) tests the merged commit again on `main` before publishing. The PR check uses isolated test data and has no access to the production environment.
 
 ## Local checks
 
-Use Node.js 22.16 or later. Run `npm test` before submitting a patch. For interface, storage or sync changes, also run `npm run test:browser` with Chrome and Firefox installed. These tests use isolated temporary profiles. Use a disposable local database and synthetic cards. Never point automated development tests at someone else's collection.
+Use Node.js 24 to match CI. With Chrome and Firefox installed, run `npm test` followed by `npm run test:browser`. These tests use isolated temporary profiles. Use a disposable local database and synthetic cards. Never point automated development tests at someone else's collection.
 
 - Keep English, French and German labels aligned in `src/locales` and add a release note in all three languages.
 - Preserve the ability to study offline and open earlier backups. Keep pairing codes and sync credentials out of exports.

@@ -16,7 +16,9 @@ QR codes use a separate random ticket secret to wrap the collection key. Each en
 
 The public repository contains the workflow and the names of its secrets. Only the production upload step uses their values. Keep GitHub's `production` environment limited to the exact branch `main`.
 
-The [main ruleset](https://github.com/Nekromant-cpu/Verso/rules/30258668) requires pull requests without any bypass actors. The sole maintainer can merge their own PR. Anyone granted merge access could publish application code or change how the workflow handles secrets. Review access and consider requiring an independent approval before adding maintainers.
+The [main ruleset](https://github.com/Nekromant-cpu/Verso/rules/30258668) requires a current branch and the **Verso PR tests** check from GitHub Actions, with no bypass actors. The PR workflow uses `pull_request`, read-only repository access and isolated test data. Keep production credentials and deployment artifacts out of this workflow. The release workflow rebuilds and retests the merged commit.
+
+The sole maintainer can merge their own PR after the required check passes. Inspect workflow, shared action and test changes before merging. Anyone granted merge access could publish application code or change how the workflow handles secrets. Review access and consider requiring an independent approval before adding maintainers.
 
 Cloudflare Pages Edit is an account-level permission. The workflow targets only one Pages project, but the token can affect other Pages projects in the same account. A modified Worker could also use its existing bindings. Do not grant the deployment token additional database or account administration permissions. To stop a deployment in progress, cancel the run. To suspend future deployments, set the repository variable `VERSO_DEPLOY_ENABLED` to `false`. If a token might have leaked, revoke it at Cloudflare and replace the corresponding environment secret before re-enabling deployments.
 

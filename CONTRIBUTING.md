@@ -11,7 +11,11 @@ git switch --no-track -c fix/card-layout origin/main
 
 Choose a branch name that describes your change. After testing, commit the relevant files, run `git push -u origin HEAD` and open a pull request against `Nekromant-cpu/Verso:main`. Describe the change and include your test results.
 
-GitHub requires **Verso PR tests** for every pull request to `main`, including documentation changes. Opening or reopening the PR, marking it ready for review or pushing more commits starts the check. Fix failures on the same branch. If `main` advances, update your branch and wait for the new check to pass. For a first contribution from a fork, a maintainer may need to approve the workflow run.
+GitHub requires **Verso PR tests** for every pull request to `main`, including documentation changes. Opening or reopening the PR, marking it ready for review or pushing more commits requests a new check.
+
+If you contribute from an external fork, a maintainer must [approve the workflow run](docs/deployment.md#external-fork-approvals) before tests start, even if you have contributed before. **Awaiting approval** means the run is waiting for review. Tests on the repository owner's PRs start automatically.
+
+Fix failures on the same branch. If `main` advances, update your branch and wait for the new check to pass.
 
 The [release workflow](docs/deployment.md) tests the merged commit again on `main` before publishing. The PR check uses isolated test data and has no access to the production environment.
 

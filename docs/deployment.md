@@ -14,9 +14,17 @@ The public app lives at [verso-cards.pages.dev](https://verso-cards.pages.dev/).
 
 The [main ruleset](https://github.com/Nekromant-cpu/Verso/rules/30258668) requires a pull request, an up-to-date branch and **Verso PR tests** from GitHub Actions. It blocks force pushes and deletion. The bypass list is empty, so the rules apply to administrators too. The sole maintainer can merge a passing PR without another review.
 
-The [PR workflow](../.github/workflows/pull-request.yml) tests the proposed merge on opening, reopening, marking ready for review and each new push to the PR. A newer run cancels an older run for that PR. The job has read-only repository permissions, no production environment and no upload step. Keep the job name in sync with the required check in GitHub Settings → Rules → Rulesets.
+The [PR workflow](../.github/workflows/pull-request.yml) requests a check of the proposed merge on opening, reopening, marking ready for review and each new push to the PR. A newer run cancels an older run for that PR. The job has read-only repository permissions, no production environment and no upload step. Keep the job name in sync with the required check in GitHub Settings → Rules → Rulesets.
 
 Both workflows call the [shared test action](../.github/actions/test/action.yml). It builds Verso, runs the Node.js tests, then runs the Chrome, Firefox and two-way sync tests. A failure stops the job. Tests that write to the live service remain manual.
+
+### External fork approvals
+
+In [Settings → Actions → General](https://github.com/Nekromant-cpu/Verso/settings/actions), keep **Require approval for all external contributors** selected. GitHub stores this policy in the repository settings. Tests on the owner's PRs start automatically. External fork runs wait for approval even after an earlier contribution was merged.
+
+1. Open the PR and review **Files changed** for the latest commit. Check the workflow, shared actions, package scripts, build code and tests before running them.
+2. If the code is safe to run, a maintainer with write access can select **Awaiting approval → Approve workflows to run**. [GitHub's approval guide](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks) describes the controls.
+3. Wait for **Verso PR tests** to pass. Approval only starts the tests. A maintainer still needs to merge the PR to trigger the release workflow.
 
 ## After the merge
 

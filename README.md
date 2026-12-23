@@ -62,7 +62,9 @@ The desktop exports are self-contained, unsigned files for Windows and Linux x86
 
 ## Publish a change
 
-Work on a [separate branch and open a pull request](CONTRIBUTING.md#branches-and-pull-requests) against `main`. GitHub blocks direct pushes and requires [Verso PR tests](.github/workflows/pull-request.yml) to pass on an up-to-date branch. After the merge, [GitHub Actions](https://github.com/Nekromant-cpu/Verso/actions/workflows/pages.yml) rebuilds and tests the merged commit. When publishing is enabled, only a successful second run deploys to Cloudflare Pages. See the [deployment guide](docs/deployment.md) for verification and rollback.
+Work on a [separate branch and open a pull request](CONTRIBUTING.md#branches-and-pull-requests) against `main`. GitHub blocks direct pushes and requires [Verso PR tests](.github/workflows/pull-request.yml) to pass on an up-to-date branch. The owner's checks start automatically. All external contributors need [maintainer approval](docs/deployment.md#external-fork-approvals) to run tests on fork PRs.
+
+After the merge, [GitHub Actions](https://github.com/Nekromant-cpu/Verso/actions/workflows/pages.yml) rebuilds and tests the merged commit. When publishing is enabled, only a successful second run deploys to Cloudflare Pages. See the [deployment guide](docs/deployment.md) for verification and rollback.
 
 ## Host an independent instance
 
